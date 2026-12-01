@@ -1,0 +1,5 @@
+prefix = "aegis-youruniqueid"
+location = "uaenorth"
+# Enable only after reviewing alert charges and verifying both node heartbeats.
+alert_email = ""
+reader_object_id = ""

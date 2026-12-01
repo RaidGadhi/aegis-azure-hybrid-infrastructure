@@ -1,0 +1,5 @@
+[Unit]
+Description=AEGIS local health telemetry
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aegis-health

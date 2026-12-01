@@ -1,0 +1,31 @@
+name: Validate infrastructure source
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.11.4'
+      - name: Test availability utilities
+        run: python -m unittest discover -s tests -v
+      - name: Shell syntax
+        run: find scripts governance resilience-tests -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: Ansible syntax
+        run: |
+          pip install 'ansible-core>=2.18,<2.20'
+          ansible-playbook -i ansible/inventory.example.yml ansible/site.yml --syntax-check
+      - name: Terraform schema validation without Azure authentication
+        run: |
+          terraform -chdir=terraform init -backend=false
+          terraform -chdir=terraform validate
+      - name: Workbook JSON syntax
+        run: python -m json.tool monitoring/workbooks/aegis.workbook.json >/dev/null

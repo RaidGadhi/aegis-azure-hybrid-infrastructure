@@ -1,0 +1,7 @@
+[Unit]
+Description=Sample local service health
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+[Install]
+WantedBy=timers.target

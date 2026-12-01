@@ -1,0 +1,7 @@
+let expected = datatable(Computer:string) ["aegis-node1", "aegis-node2"];
+let observed = Heartbeat
+| where TimeGenerated > ago(24h)
+| extend Computer=tolower(tostring(split(Computer, '.')[0]))
+| summarize LastSeen=max(TimeGenerated) by Computer;
+expected | join kind=leftouter observed on Computer
+| project Computer, LastSeen, State=case(isnull(LastSeen), "No recent history", LastSeen < ago(10m), "Stale", "Reporting")

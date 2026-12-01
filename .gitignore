@@ -1,0 +1,16 @@
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+crash.log
+.env
+*.pem
+*.key
+*.pfx
+*.retry
+ansible/inventory.yml
+__pycache__/
+.pytest_cache/
+evidence/runs/
+*.zip

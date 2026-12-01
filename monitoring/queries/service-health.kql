@@ -1,0 +1,6 @@
+Syslog
+| where TimeGenerated > ago(24h)
+| where ProcessName == "aegis-health" or SyslogMessage contains "backend="
+| extend Backend=extract(@"backend=(\w+)",1,SyslogMessage), Proxy=extract(@"proxy=(\w+)",1,SyslogMessage)
+| project TimeGenerated, Ingested=ingestion_time(), Computer, Backend, Proxy, SeverityLevel
+| order by TimeGenerated desc

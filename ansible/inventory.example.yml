@@ -1,0 +1,17 @@
+all:
+  vars:
+    ansible_user: labadmin
+    ansible_python_interpreter: /usr/bin/python3
+    aegis_vip: 192.168.56.50
+    aegis_prefix: 24
+    aegis_interface: ens18
+    aegis_router_id: 51
+  children:
+    aegis:
+      hosts:
+        aegis-node1:
+          ansible_host: 192.168.56.11
+          aegis_priority: 150
+        aegis-node2:
+          ansible_host: 192.168.56.12
+          aegis_priority: 100

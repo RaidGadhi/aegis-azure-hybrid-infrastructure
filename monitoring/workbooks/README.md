@@ -1,0 +1,3 @@
+# AEGIS operational workbook
+
+In Azure portal open Log Analytics workspace > Workbooks > New > Edit > Advanced editor. Copy `aegis.workbook.json`, replace every `WORKSPACE_RESOURCE_ID` with the actual Azure Resource Manager ID (`terraform -chdir=terraform output -raw workspace_resource_id`), paste JSON and apply. Save within the AEGIS RG. Validate the results against Logs queries. If the editor requires a different schema in your portal release, create a new workbook with five query controls and use the corresponding KQL files; select the workspace as the data source. No fabricated metrics or sample rows. Empty tables indicate missing data, not healthy infrastructure. Do not commit the substituted JSON with subscription details. Workbook import not live-tested.

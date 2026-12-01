@@ -1,0 +1,5 @@
+Perf
+| where TimeGenerated > ago(1h)
+| where CounterName in ("% Processor Time", "Available MBytes Memory", "% Used Space")
+| summarize Average=avg(CounterValue), Peak=max(CounterValue) by Computer, ObjectName, CounterName, InstanceName, bin(TimeGenerated, 5m)
+| order by TimeGenerated desc

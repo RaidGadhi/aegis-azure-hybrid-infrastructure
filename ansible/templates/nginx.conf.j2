@@ -1,0 +1,14 @@
+server {
+    listen 8080;
+    server_name _;
+    access_log /var/log/nginx/aegis-access.log;
+    location = /health {
+        default_type application/json;
+        return 200 '{"status":"ok","node":"{{ inventory_hostname }}"}';
+    }
+    location = /record.json {
+        root /srv/aegis;
+        default_type application/json;
+    }
+    location / { return 404; }
+}

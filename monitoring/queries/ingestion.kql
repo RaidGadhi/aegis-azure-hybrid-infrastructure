@@ -1,0 +1,3 @@
+union withsource=TableName Heartbeat, Syslog, Perf
+| where TimeGenerated > ago(24h)
+| summarize EstimatedGB=sumif(_BilledSize, _IsBillable =~ "true")/1e9 by TableName

@@ -1,0 +1,5 @@
+Syslog
+| where TimeGenerated > ago(1h)
+| where SeverityLevel in~ ("warning", "err", "error", "crit", "alert", "emerg") or ProcessName in ("haproxy", "Keepalived", "aegis-health")
+| project TimeGenerated, Computer, ProcessName, SeverityLevel, SyslogMessage
+| order by TimeGenerated desc

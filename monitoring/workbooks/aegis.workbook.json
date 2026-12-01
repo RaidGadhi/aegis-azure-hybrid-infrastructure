@@ -1,0 +1,96 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# AEGIS operational view\nCloud telemetry is asynchronous. Verify the local endpoint independently."
+      },
+      "name": "intro"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let expected = datatable(Computer:string) [\"aegis-node1\", \"aegis-node2\"];\nlet observed = Heartbeat\n| where TimeGenerated > ago(24h)\n| extend Computer=tolower(tostring(split(Computer, '.')[0]))\n| summarize LastSeen=max(TimeGenerated) by Computer;\nexpected | join kind=leftouter observed on Computer\n| project Computer, LastSeen, State=case(isnull(LastSeen), \"No recent history\", LastSeen < ago(10m), \"Stale\", \"Reporting\")\n",
+        "size": 0,
+        "title": "Expected node heartbeat",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "WORKSPACE_RESOURCE_ID"
+        ],
+        "visualization": "table"
+      },
+      "name": "heartbeat"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Syslog\n| where TimeGenerated > ago(24h)\n| where ProcessName == \"aegis-health\" or SyslogMessage contains \"backend=\"\n| extend Backend=extract(@\"backend=(\\w+)\",1,SyslogMessage), Proxy=extract(@\"proxy=(\\w+)\",1,SyslogMessage)\n| project TimeGenerated, Ingested=ingestion_time(), Computer, Backend, Proxy, SeverityLevel\n| order by TimeGenerated desc\n",
+        "size": 0,
+        "title": "Local service samples",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "WORKSPACE_RESOURCE_ID"
+        ],
+        "visualization": "table"
+      },
+      "name": "service-health"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Perf\n| where TimeGenerated > ago(1h)\n| where CounterName in (\"% Processor Time\", \"Available MBytes Memory\", \"% Used Space\")\n| summarize Average=avg(CounterValue), Peak=max(CounterValue) by Computer, ObjectName, CounterName, InstanceName, bin(TimeGenerated, 5m)\n| order by TimeGenerated desc\n",
+        "size": 0,
+        "title": "Guest resource counters",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "WORKSPACE_RESOURCE_ID"
+        ],
+        "visualization": "table"
+      },
+      "name": "performance"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Syslog\n| where TimeGenerated > ago(1h)\n| where SeverityLevel in~ (\"warning\", \"err\", \"error\", \"crit\", \"alert\", \"emerg\") or ProcessName in (\"haproxy\", \"Keepalived\", \"aegis-health\")\n| project TimeGenerated, Computer, ProcessName, SeverityLevel, SyslogMessage\n| order by TimeGenerated desc\n",
+        "size": 0,
+        "title": "Failure events",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "WORKSPACE_RESOURCE_ID"
+        ],
+        "visualization": "table"
+      },
+      "name": "events"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "union withsource=TableName Heartbeat, Syslog, Perf\n| where TimeGenerated > ago(24h)\n| summarize EstimatedGB=sumif(_BilledSize, _IsBillable =~ \"true\")/1e9 by TableName\n",
+        "size": 0,
+        "title": "Estimated billable ingestion",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "WORKSPACE_RESOURCE_ID"
+        ],
+        "visualization": "table"
+      },
+      "name": "ingestion"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [
+    "WORKSPACE_RESOURCE_ID"
+  ]
+}
